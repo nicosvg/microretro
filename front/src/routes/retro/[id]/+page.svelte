@@ -20,6 +20,7 @@
 	import type { User, UserId } from '@domain/user';
 	import type { Reaction, ReactionDTO } from '@domain/reaction';
 	import { getReactions } from '$lib/services/reactions';
+	import { loadActiveEmojis } from '$lib/activeEmojis.svelte';
 	import { loremIpsum } from 'lorem-ipsum';
 	import Frown from 'lucide-svelte/icons/frown';
 	import Lightbulb from 'lucide-svelte/icons/lightbulb';
@@ -76,6 +77,7 @@
 	const boardId = page.params.id;
 
 	onMount(async () => {
+		loadActiveEmojis();
 		getUserFromLocalStorage();
 
 		// Fetch initial reactions

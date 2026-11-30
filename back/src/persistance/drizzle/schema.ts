@@ -157,3 +157,22 @@ export const reactionsRelations = relations(reactions, ({ one }) => ({
     references: [cards.id],
   }),
 }));
+
+// Append-only monthly count of emoji added as reactions (survives board deletion).
+export const emojiUsage = pgTable(
+  "emoji_usage",
+  {
+    emoji: varchar("emoji", { length: 10 }).notNull(),
+    month: varchar("month", { length: 7 }).notNull(), // YYYY-MM (UTC)
+    count: integer("count").notNull().default(0),
+  },
+  (t) => ({
+    pk: primaryKey({ columns: [t.emoji, t.month] }),
+  }),
+);
+
+// Currently rotating emoji (pinned emoji are defined in code).
+export const emojiRotating = pgTable("emoji_rotating", {
+  emoji: varchar("emoji", { length: 10 }).primaryKey(),
+  position: smallint("position").notNull(),
+});

@@ -22,20 +22,6 @@ export interface ReactionDTO {
   hasReacted: boolean;
 }
 
-// Curated emoji set for reactions (20 total)
-export const ALLOWED_EMOJIS = [
-  '👍', '👎', '❤️', '😂', '😄',
-  '😍', '😢', '😭', '😡', '😠',
-  '🤔', '😮', '💡', '🎉', '🔥',
-  '⚡', '✨', '💯', '🚀', '✅',
-] as const;
-
-export type AllowedEmoji = typeof ALLOWED_EMOJIS[number];
-
-export function isAllowedEmoji(emoji: string): emoji is AllowedEmoji {
-  return (ALLOWED_EMOJIS as readonly string[]).includes(emoji);
-}
-
 export function toReactionDTO(reaction: Reaction, userId: UserId): ReactionDTO {
   return {
     id: reaction.id,

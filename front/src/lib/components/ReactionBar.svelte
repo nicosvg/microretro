@@ -1,8 +1,8 @@
 <script lang="ts">
 	import type { CardId } from '@domain/card';
 	import type { BoardId } from '@domain/board';
-	import type { ReactionDTO, Emoji, AllowedEmoji } from '@domain/reaction';
-	import { ALLOWED_EMOJIS } from '@domain/reaction';
+	import type { ReactionDTO, Emoji } from '@domain/reaction';
+	import { emojiPoolIndex } from '@domain/emoji';
 	import { addReaction, removeReaction } from '$lib/services/reactions';
 	import { Plus } from 'lucide-svelte';
 
@@ -17,12 +17,10 @@
 
 	let { cardId, boardId, reactions, readonly, isHovered = false, onPickerOpen }: Props = $props();
 
-	// Sort reactions by ALLOWED_EMOJIS order
+	// Sort reactions by pool order
 	const sortedReactions = $derived(
 		[...reactions].sort((a, b) => {
-			const indexA = ALLOWED_EMOJIS.indexOf(a.emoji as AllowedEmoji);
-			const indexB = ALLOWED_EMOJIS.indexOf(b.emoji as AllowedEmoji);
-			return indexA - indexB;
+			return emojiPoolIndex(a.emoji) - emojiPoolIndex(b.emoji);
 		})
 	);
 
@@ -52,7 +50,7 @@
 		}
 	}
 
-	export function handleAddReaction(emoji: AllowedEmoji) {
+	export function handleAddReaction(emoji: Emoji) {
 		return addReaction(boardId, cardId, emoji);
 	}
 </script>

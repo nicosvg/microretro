@@ -1,6 +1,12 @@
 <script>
 	const changelog = [
 		{
+			date: '2026-11-30',
+			changes: [
+				'Rotate reaction emojis every month: the 2 least used are replaced by new ones (core emojis stay pinned)'
+			]
+		},
+		{
 			date: '2026-08-31',
 			changes: [
 				'Show auto-delete notice on board (inactive boards are deleted after 14 days)',

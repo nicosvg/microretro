@@ -1,42 +1,22 @@
 <script lang="ts">
-	import { ALLOWED_EMOJIS, type AllowedEmoji } from '@domain/reaction';
+	import type { Emoji } from '@domain/reaction';
+	import { emojiLabel } from '@domain/emoji';
+	import { activeEmojis } from '$lib/activeEmojis.svelte';
 	import { onMount } from 'svelte';
 
 	interface Props {
-		onSelect: (emoji: AllowedEmoji) => void;
+		onSelect: (emoji: Emoji) => void;
 		onClose: () => void;
 		x: number;
 		y: number;
 	}
 
 	let { onSelect, onClose, x, y }: Props = $props();
+	const emojis = $derived(activeEmojis.list);
 	let focusedIndex = $state(0);
 	let pickerElement: HTMLDivElement;
 	let posX = $state(x);
 	let posY = $state(y);
-
-	const emojiLabels: Record<AllowedEmoji, string> = {
-		'👍': 'thumbs up',
-		'👎': 'thumbs down',
-		'❤️': 'heart',
-		'😂': 'laughing',
-		'😄': 'smiling',
-		'😍': 'love',
-		'😢': 'sad',
-		'😭': 'crying',
-		'😡': 'angry',
-		'😠': 'mad',
-		'🤔': 'thinking',
-		'😮': 'surprised',
-		'💡': 'idea',
-		'🎉': 'celebration',
-		'🔥': 'fire',
-		'⚡': 'lightning',
-		'✨': 'sparkles',
-		'💯': 'hundred',
-		'🚀': 'rocket',
-		'✅': 'check'
-	};
 
 	function handleKeyDown(event: KeyboardEvent) {
 		switch (event.key) {
@@ -47,23 +27,23 @@
 			case 'Enter':
 			case ' ':
 				event.preventDefault();
-				onSelect(ALLOWED_EMOJIS[focusedIndex]);
+				onSelect(emojis[focusedIndex]);
 				break;
 			case 'ArrowRight':
 				event.preventDefault();
-				focusedIndex = (focusedIndex + 1) % ALLOWED_EMOJIS.length;
+				focusedIndex = (focusedIndex + 1) % emojis.length;
 				break;
 			case 'ArrowLeft':
 				event.preventDefault();
-				focusedIndex = (focusedIndex - 1 + ALLOWED_EMOJIS.length) % ALLOWED_EMOJIS.length;
+				focusedIndex = (focusedIndex - 1 + emojis.length) % emojis.length;
 				break;
 			case 'ArrowDown':
 				event.preventDefault();
-				focusedIndex = (focusedIndex + 5) % ALLOWED_EMOJIS.length;
+				focusedIndex = (focusedIndex + 5) % emojis.length;
 				break;
 			case 'ArrowUp':
 				event.preventDefault();
-				focusedIndex = (focusedIndex - 5 + ALLOWED_EMOJIS.length) % ALLOWED_EMOJIS.length;
+				focusedIndex = (focusedIndex - 5 + emojis.length) % emojis.length;
 				break;
 		}
 	}
@@ -107,11 +87,11 @@
 
 <div use:portal class="reaction-picker" role="dialog" aria-label="Choose reaction" bind:this={pickerElement} tabindex="-1" style="left: {posX}px; top: {posY}px;">
 	<div class="emoji-grid">
-		{#each ALLOWED_EMOJIS as emoji, index}
+		{#each emojis as emoji, index}
 			<button
 				class="emoji-button {index === focusedIndex ? 'focused' : ''}"
 				onclick={() => onSelect(emoji)}
-				aria-label={emojiLabels[emoji]}
+				aria-label={emojiLabel(emoji)}
 			>
 				{emoji}
 			</button>

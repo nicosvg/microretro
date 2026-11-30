@@ -31,7 +31,11 @@ import { voteForCard } from "../core/usecases/voteForCard";
 import { addReaction } from "../core/usecases/addReaction";
 import { removeReaction } from "../core/usecases/removeReaction";
 import { getReactionsByCards } from "../core/usecases/getReactionsByBoard";
-import { isAllowedEmoji, toReactionDTO } from "@domain/reaction";
+import { toReactionDTO } from "@domain/reaction";
+import { isAllowedEmoji } from "@domain/emoji";
+import type { EmojiRepository } from "../core/ports/EmojiRepository";
+import { getActiveEmojis } from "../core/usecases/getActiveEmojis";
+import { getEmojiStats } from "../core/usecases/getEmojiStats";
 import { BoardStep } from "@domain/board";
 import { cleanupOldBoards } from "../core/usecases/cleanupOldBoards";
 
@@ -53,6 +57,7 @@ export function initElysiaRouter(
   voteRepo: VoteRepository,
   groupRepo: GroupRepository,
   reactionRepo: ReactionRepository,
+  emojiRepo: EmojiRepository,
   _aiChat: AiChatPort,
 ) {
   const app = new Elysia()
@@ -352,7 +357,7 @@ export function initElysiaRouter(
 
             try {
               // Add reaction (use case publishes event)
-              const reaction = await addReaction(reactionRepo, pubSub)(
+              const reaction = await addReaction(reactionRepo, pubSub, emojiRepo)(
                 boardId,
                 cardId,
                 emoji,
@@ -454,6 +459,24 @@ export function initElysiaRouter(
             }
           },
         )
+        .get("/emojis/active", async ({ set }) => {
+          try {
+            return { emojis: await getActiveEmojis(emojiRepo)() };
+          } catch (error) {
+            console.error("Failed to get active emojis:", error);
+            set.status = 500;
+            return { error: "Failed to get active emojis" };
+          }
+        })
+        .get("/stats/emoji", async ({ set }) => {
+          try {
+            return await getEmojiStats(emojiRepo)();
+          } catch (error) {
+            console.error("Failed to get emoji stats:", error);
+            set.status = 500;
+            return { error: "Failed to get emoji stats" };
+          }
+        })
         .post(
           "/users",
           async ({ body, jwt }) => {

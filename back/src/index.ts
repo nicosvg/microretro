@@ -11,6 +11,8 @@ import { sql } from "drizzle-orm";
 import { OllamaAiChat } from "./ai/ollamaVpsAIChat";
 import { DrizzleGroupRepo } from "./persistance/drizzle/DrizzleGroupRepo";
 import { DrizzleReactionRepo } from "./persistance/drizzle/DrizzleReactionRepo";
+import { DrizzleEmojiRepo } from "./persistance/drizzle/DrizzleEmojiRepo";
+import { rotateEmojis } from "./core/usecases/rotateEmojis";
 import cron from "node-cron";
 import { BoardCleanupService } from "./services/boardCleanupService";
 
@@ -35,6 +37,7 @@ const cardRepo = new DrizzleCardRepo(drizzleDB);
 const voteRepo = new DrizzleVoteRepo(drizzleDB);
 const groupRepo = new DrizzleGroupRepo(drizzleDB);
 const reactionRepo = new DrizzleReactionRepo(drizzleDB);
+const emojiRepo = new DrizzleEmojiRepo(drizzleDB);
 const aiChat = new OllamaAiChat();
 
 const pubSub: PubSubGateway = {
@@ -57,6 +60,7 @@ try {
     voteRepo,
     groupRepo,
     reactionRepo,
+    emojiRepo,
     aiChat,
   );
   console.log("Server started successfully!");
@@ -77,3 +81,16 @@ cron.schedule('0 2 * * *', async () => {
 });
 
 console.log("Board cleanup cron job scheduled to run daily at 2 AM UTC");
+
+// Rotate the least used emoji on the 1st of each month
+cron.schedule('0 3 1 * *', async () => {
+  console.log("Running monthly emoji rotation...");
+  try {
+    const { removed, added } = await rotateEmojis(emojiRepo)();
+    console.log(`Emoji rotation done. Removed: ${removed.join(" ")} Added: ${added.join(" ")}`);
+  } catch (error) {
+    console.error("Emoji rotation failed:", error);
+  }
+}, { timezone: 'UTC' });
+
+console.log("Emoji rotation cron job scheduled for the 1st of each month at 3 AM UTC");
