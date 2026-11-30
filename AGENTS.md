@@ -32,3 +32,11 @@ Recent history uses Conventional Commits such as `feat(discuss): sort cards and 
 ## Security & Configuration Tips
 
 Use `front/.env.example` as the frontend configuration template. Do not commit local secrets, generated database volumes, or Playwright auth state. Database schema changes should include Drizzle migration files under `back/src/persistance/drizzle/migrations`.
+
+## Changelog
+
+Every user-visible change (feature, fix, UI change) must add an entry, dated today, to `front/src/routes/changelog/+page.svelte`. Do this in the same commit as the change.
+
+## Migrations
+
+Migrations run automatically on deploy: the Docker `CMD` is `bun run compose` (`migrate && serve`). No manual step; just commit the generated migration files. Seed data goes at the end of the generated `.sql` file.
